@@ -277,6 +277,23 @@ def verify_smapi_bundle_manifest(archive: zipfile.ZipFile) -> dict[str, object]:
     return {"bundleId": bundle_id, "contentSha256": content_sha256, "fileCount": len(files)}
 
 
+# The published 0.3.1 Markdig binaries embed their own CI's CodeView PDB path.
+# GitHub-hosted jobs share that HOME prefix. Match the complete upstream bytes
+# before removing just that one string from the scan, never from the APK.
+MARKDIG_031_SHA256 = {
+    "assets/smapi-managed/Markdig.dll": "ccfda57e0107c6fe99f94b41f41eed6942b204adad670c4896953080ec4811db",
+    "lib/arm64-v8a/lib_Markdig.dll.so": "302fa86636e906f27904bfb89563e36205d929fc67d150e41f611d1bd809c118",
+}
+MARKDIG_PDB = b"/home/runner/work/markdig/markdig/src/Markdig/obj/Release/net9.0/Markdig.pdb\0"
+
+
+def has_local_build_path(name: str, payload: bytes, markers: set[bytes]) -> bool:
+    if (b"/home/runner" in markers and name in MARKDIG_031_SHA256
+            and hashlib.sha256(payload).hexdigest() == MARKDIG_031_SHA256[name]):
+        payload = payload.replace(MARKDIG_PDB, b"", 1)
+    return any(marker in payload for marker in markers)
+
+
 def verify_artifact(root: pathlib.Path, aapt: pathlib.Path, apksigner: pathlib.Path, expected: ExpectedArtifact) -> dict[str, object]:
     path = root / expected.relative_path
     if not path.is_file():
@@ -332,7 +349,7 @@ def verify_artifact(root: pathlib.Path, aapt: pathlib.Path, apksigner: pathlib.P
             if entry.is_dir():
                 continue
             payload = archive.read(entry)
-            if any(marker in payload for marker in encoded_local_build_path_markers):
+            if has_local_build_path(entry.filename, payload, encoded_local_build_path_markers):
                 local_build_path_entries.append(entry.filename)
         smapi_bundle = verify_smapi_bundle_manifest(archive) if expected.require_smapi_host else None
         native_entries = [
@@ -526,6 +543,8 @@ def verify_artifact(root: pathlib.Path, aapt: pathlib.Path, apksigner: pathlib.P
         )
     failures = [name for name, passed in checks.items() if not passed]
     if failures:
+        if local_build_path_entries:
+            failures.append("local build paths in " + ", ".join(local_build_path_entries))
         raise RuntimeError(f"{expected.name} failed checks: {', '.join(failures)}")
 
     return {
