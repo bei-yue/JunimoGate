@@ -18,10 +18,10 @@ def entries(archive):
 
 
 def main():
-    mode, stage_name, tools_name, android_name, core_name = sys.argv[1:]
+    mode, stage_name, tools_name, android_name, core_name, app_name = sys.argv[1:]
     stage, tools = Path(stage_name), Path(tools_name)
-    modules = {f"lib/arm64-v8a/lib_{dll.name}.so": dll for dll in map(Path, (android_name, core_name))}
-    if set(x.name for x in modules.values()) != {"JunimoGate.Android.dll", "JunimoGate.Core.dll"}:
+    modules = {f"lib/arm64-v8a/lib_{dll.name}.so": dll for dll in map(Path, (android_name, core_name, app_name))}
+    if set(x.name for x in modules.values()) != {"JunimoGate.Android.dll", "JunimoGate.Core.dll", "JunimoGate.App.dll"}:
         raise ValueError("Unexpected module selection")
     checks = runpy.run_path("build/verify-android-artifacts.py")
     original = Path("artifacts/upstream/original.apk")

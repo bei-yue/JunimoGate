@@ -8,7 +8,7 @@ tools="$ANDROID_SDK_ROOT/build-tools/$ANDROID_BUILD_TOOLS_VERSION"
 sdk="$DOTNET_ROOT/packs/Microsoft.Android.Sdk.Linux/35.0.7/tools"
 objcopy="$sdk/Linux/binutils/bin/llvm-objcopy"
 upstream=artifacts/upstream
-out=artifacts/channel245
+out="${JUNIMOGATE_COMPAT_OUTPUT:-artifacts/channel245}"
 mkdir -p "$upstream" "$out" artifacts/nuget
 stage="$(mktemp -d artifacts/compat-build.XXXXXX)"
 trap 'rm -rf -- "$stage"' EXIT
@@ -33,13 +33,19 @@ dotnet build src/JunimoGate.Android -c Release -m:1 -p:JunimoGateChannel245=true
   -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" -p:JavaSdkDirectory="$JAVA_HOME"
 android=src/JunimoGate.Android/bin/Release/net9.0-android35.0/JunimoGate.Android.dll
 core=src/JunimoGate.Core/bin/Release/net9.0/JunimoGate.Core.dll
-for dll in "$android" "$core"; do
+app="$stage/JunimoGate.App.dll"
+unzip -p "$upstream/original.apk" lib/arm64-v8a/lib_JunimoGate.App.dll.so > "$stage/base.so"
+"$objcopy" --dump-section "payload=$stage/base.dll" "$stage/base.so" "$stage/unused.so"
+dotnet run --project tools/JunimoGate.CompatSettings -c Release -- "$stage/base.dll" "$android" "$app"
+for dll in "$android" "$core" "$app"; do
   # llvm-objcopy needs a second pass to align a newly added section.
   "$objcopy" --add-section "payload=$dll" "$sdk/dsostubs/android-arm64/libarchive-dso-stub.so" "$stage/stub.so"
   "$objcopy" --set-section-alignment payload=16384 "$stage/stub.so" "$stage/lib_${dll##*/}.so"
 done
-python3 build/package-compat-apk.py assemble "$stage" "$tools" "$android" "$core"
+python3 build/package-compat-apk.py assemble "$stage" "$tools" "$android" "$core" "$app"
 "$tools/zipalign" -P 16 -f 4 "$stage/unsigned.apk" "$stage/aligned.apk"
+
+rm -f -- "$stage/unsigned.apk"
 
 # Retain a development key only in the ignored local toolchain for subsequent local updates.
 umask 077
@@ -55,7 +61,7 @@ apk=JunimoGate-0.3.1-channel245-arm64.apk
 "$tools/apksigner" sign --ks "$keys/dev.p12" --ks-pass "file:$keys/password" \
   --v4-signing-enabled false --out "$stage/$apk" "$stage/aligned.apk"
 "$tools/zipalign" -c -P 16 4 "$stage/$apk"
-python3 build/package-compat-apk.py verify "$stage" "$tools" "$android" "$core"
+python3 build/package-compat-apk.py verify "$stage" "$tools" "$android" "$core" "$app"
 cp "$upstream/$openal" "$out/"
 mv "$stage/$apk" "$stage/verification.json" "$out/"
 (cd "$out" && sha256sum "$apk" "$openal" > SHA256SUMS)

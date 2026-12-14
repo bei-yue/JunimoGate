@@ -20,9 +20,9 @@ jobs:
       - name: Check the scope of the incremental build
         run: |
           # The published runtime is fixed at 0.3.1. Reject edits it would silently omit.
-          git ls-files --recurse-submodules -z -- src smapi native ':!src/JunimoGate.Android' ':!src/JunimoGate.Core' |
+          git ls-files --recurse-submodules -z -- src smapi native ':!src/JunimoGate.Android' ':!src/JunimoGate.Core' ':!src/JunimoGate.App/SettingsFragment.cs' |
             LC_ALL=C sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/runtime-files"
-          echo "a3adc2057de937681ff9e87a9e00fb1118ddebdf341c0fabf0033f8725a24c32  $RUNNER_TEMP/runtime-files" | sha256sum -c -
+          echo "c8e3e0e915c4ac3fb2cf41f9fe710ddab430cded7c51542952215f501314919f  $RUNNER_TEMP/runtime-files" | sha256sum -c -
       - name: Install pinned toolchains
         run: ./build/bootstrap-android.sh
       - name: Run host regression tests
