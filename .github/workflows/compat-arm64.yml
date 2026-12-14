@@ -1,0 +1,42 @@
+name: JunimoGate 0.3.1 ARM64 compatibility build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Check the scope of the incremental build
+        run: |
+          # The published runtime is fixed at 0.3.1. Reject edits it would silently omit.
+          git ls-files --recurse-submodules -z -- src smapi native ':!src/JunimoGate.Android' ':!src/JunimoGate.Core' |
+            LC_ALL=C sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/runtime-files"
+          echo "a3adc2057de937681ff9e87a9e00fb1118ddebdf341c0fabf0033f8725a24c32  $RUNNER_TEMP/runtime-files" | sha256sum -c -
+      - name: Install pinned toolchains
+        run: ./build/bootstrap-android.sh
+      - name: Run host regression tests
+        run: ./build/test-host.sh
+      - name: Test channel 245 policy and extraction
+        run: JunimoGateChannel245=true ./build/test-host.sh
+      - name: Compile Core and Android boundary and verify test-signed ARM64 APK
+        run: ./build/build-compat-apk.sh
+      - name: Include corresponding source
+        run: |
+          git ls-files --recurse-submodules -z | tar --null -T - -czf artifacts/channel245/JunimoGate-source.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JunimoGate-0.3.1-channel245-arm64
+          path: artifacts/channel245/
+          if-no-files-found: error
+          compression-level: 0

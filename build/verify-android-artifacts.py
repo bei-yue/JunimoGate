@@ -584,15 +584,8 @@ def verify_artifact(root: pathlib.Path, aapt: pathlib.Path, apksigner: pathlib.P
     }
 
 
-def main() -> int:
-    root = pathlib.Path(os.environ["JUNIMOGATE_ROOT"])
-    android_sdk = pathlib.Path(os.environ["ANDROID_SDK_ROOT"])
-    build_tools = os.environ["JUNIMOGATE_ANDROID_BUILD_TOOLS_VERSION"]
-    output = pathlib.Path(os.environ["JUNIMOGATE_APK_REPORT"])
-    aapt = android_sdk / f"build-tools/{build_tools}/aapt"
-    apksigner = android_sdk / f"build-tools/{build_tools}/apksigner"
-
-    artifacts = [
+def expected_artifacts() -> list[ExpectedArtifact]:
+    return [
         ExpectedArtifact(
             "runtime-probe-debug",
             "tools/JunimoGate.RuntimeProbe/bin/Debug/net9.0-android35.0/android-arm64/org.junimogate.runtimeprobe-Signed.apk",
@@ -645,6 +638,16 @@ def main() -> int:
         ),
     ]
 
+
+def main() -> int:
+    root = pathlib.Path(os.environ["JUNIMOGATE_ROOT"])
+    android_sdk = pathlib.Path(os.environ["ANDROID_SDK_ROOT"])
+    build_tools = os.environ["JUNIMOGATE_ANDROID_BUILD_TOOLS_VERSION"]
+    output = pathlib.Path(os.environ["JUNIMOGATE_APK_REPORT"])
+    aapt = android_sdk / f"build-tools/{build_tools}/aapt"
+    apksigner = android_sdk / f"build-tools/{build_tools}/apksigner"
+
+    artifacts = expected_artifacts()
     report = {
         "schemaVersion": 1,
         "generatedAtUtc": dt.datetime.now(dt.timezone.utc).isoformat(),
