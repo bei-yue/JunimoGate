@@ -1,0 +1,6 @@
+<Project>
+  <!-- Compile into the Android boundary and the host tests. No additional runtime assembly. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="Translation/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

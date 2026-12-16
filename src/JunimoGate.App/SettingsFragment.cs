@@ -60,6 +60,7 @@ public sealed class SettingsFragment : Fragment
         repairButton.Click += OnRepairClicked;
         cleanupButton.Click += OnCleanupClicked;
         WebDavPanel.Attach(view);
+        TranslationPanel.AttachSettings(view);
     }
 
     public override void OnStart()

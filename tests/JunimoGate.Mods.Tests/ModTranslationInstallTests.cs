@@ -5,7 +5,7 @@ using System.Text.Json;
 using JunimoGate.Mods;
 using JunimoGate.Tests;
 
-internal static class ModTranslationInstallTests
+internal static partial class ModTranslationInstallTests
 {
     public static void MapsMemberRootsWithoutUsingArchiveNames()
     {

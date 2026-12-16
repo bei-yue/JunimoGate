@@ -5,7 +5,7 @@
     <OutputType>Exe</OutputType>
     <ApplicationId>org.junimogate.app</ApplicationId>
     <ApplicationTitle>JunimoGate</ApplicationTitle>
-    <ApplicationVersion>11</ApplicationVersion>
+    <ApplicationVersion>12</ApplicationVersion>
     <ApplicationDisplayVersion>0.3.1</ApplicationDisplayVersion>
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
     <AndroidPackageFormat>apk</AndroidPackageFormat>

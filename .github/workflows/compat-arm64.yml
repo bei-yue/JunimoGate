@@ -20,23 +20,23 @@ jobs:
       - name: Check the scope of the incremental build
         run: |
           # The published runtime is fixed at 0.3.1. Reject edits it would silently omit.
-          git ls-files --recurse-submodules -z -- src smapi native ':!src/JunimoGate.Android' ':!src/JunimoGate.Core' ':!src/JunimoGate.App/SettingsFragment.cs' |
+          git ls-files --recurse-submodules -z -- src smapi native ':!src/JunimoGate.Android' ':!src/JunimoGate.Core' ':!src/JunimoGate.App/SettingsFragment.cs' ':!src/JunimoGate.App/ModsFragment.cs' ':!src/JunimoGate.App/ModsFragment.Adapter.cs' ':!src/JunimoGate.Translation' |
             LC_ALL=C sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/runtime-files"
-          echo "c8e3e0e915c4ac3fb2cf41f9fe710ddab430cded7c51542952215f501314919f  $RUNNER_TEMP/runtime-files" | sha256sum -c -
+          echo "d53cd4d085981ebebb16f32117e32a120a31bf71fbf946a2bd28a908c70f6a6d  $RUNNER_TEMP/runtime-files" | sha256sum -c -
       - name: Install pinned toolchains
         run: ./build/bootstrap-android.sh
       - name: Run host regression tests
         run: ./build/test-host.sh
       - name: Test channel 245 policy and extraction
         run: JunimoGateChannel245=true ./build/test-host.sh
-      - name: Compile Core and Android boundary and verify test-signed ARM64 APK
+      - name: Compile Android, translation and launcher hooks and verify test-signed ARM64 APK
         run: ./build/build-compat-apk.sh
       - name: Include corresponding source
         run: |
           git ls-files --recurse-submodules -z | tar --null -T - -czf artifacts/channel245/JunimoGate-source.tar.gz
       - uses: actions/upload-artifact@v4
         with:
-          name: JunimoGate-0.3.1-channel245-arm64
+          name: JunimoGate-0.3.1-AI-arm64-test
           path: artifacts/channel245/
           if-no-files-found: error
           compression-level: 0

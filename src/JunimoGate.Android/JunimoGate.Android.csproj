@@ -9,4 +9,5 @@
     <ProjectReference Include="../JunimoGate.Extraction/JunimoGate.Extraction.csproj" />
     <ProjectReference Include="../JunimoGate.Rewriter/JunimoGate.Rewriter.csproj" />
   </ItemGroup>
+  <Import Project="../JunimoGate.Translation/Translation.projitems" />
 </Project>

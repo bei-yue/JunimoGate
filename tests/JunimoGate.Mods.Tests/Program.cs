@@ -2,6 +2,10 @@ using JunimoGate.Mods;
 using JunimoGate.Tests;
 
 return TestHarness.Run(
+    ("AI protects control tokens and uses glossary priority", ModTranslationInstallTests.ValidateAiTokens),
+    ("AI retries invalid rows, resumes, merges, and restores a real patch", ModTranslationInstallTests.AiDraftsRetryAndRestore),
+    ("AI detects 50 additions and 20 changes without retranslating the rest", ModTranslationInstallTests.AiChangedAndNew),
+    ("AI compatible chat accepts only expected IDs", ModTranslationInstallTests.AiApiContract),
     ("SafeArchivePath normalizes separators and redundant slashes", () =>
     {
         TestHarness.Equal("Folder/Sub/mod.dll", SafeArchivePath.Parse("Folder\\Sub//mod.dll").Value);

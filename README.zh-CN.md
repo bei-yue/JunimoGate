@@ -5,6 +5,8 @@
 JunimoGate 是一个面向《星露谷物语》的 Android SMAPI 启动器，集成 Android
 SMAPI 运行环境，并提供启动、Mod、存档和诊断管理。
 
+此分支提供 [AI 智能汉化中心](docs/ai-translation.zh-CN.md) 和 [WebDAV 同步](docs/webdav.zh-CN.md)。
+
 <p align="center">
   <img src="docs/assets/junimogate-home.webp" alt="JunimoGate 首页" width="360">
   <img src="docs/assets/junimogate-mods.webp" alt="JunimoGate Mod 库" width="360">

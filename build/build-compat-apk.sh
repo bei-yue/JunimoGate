@@ -52,16 +52,24 @@ umask 077
 keys="$JUNIMOGATE_TOOLCHAINS_DIR/channel245-signing"
 mkdir -p "$keys"
 if [[ ! -e "$keys/dev.p12" ]]; then
+  if [[ -n "${JUNIMOGATE_REQUIRE_SIGNER:-}" ]]; then
+    echo "Missing expected update key" >&2
+    exit 1
+  fi
   openssl rand -hex 32 > "$keys/password"
   keytool -genkeypair -keystore "$keys/dev.p12" -storetype PKCS12 \
     -storepass:file "$keys/password" -alias compat -keyalg RSA -keysize 3072 \
     -validity 3650 -dname "CN=Unofficial JunimoGate channel 245 test"
 fi
-apk=JunimoGate-0.3.1-channel245-arm64.apk
+apk=JunimoGate-0.3.1-AI-arm64.apk
 "$tools/apksigner" sign --ks "$keys/dev.p12" --ks-pass "file:$keys/password" \
   --v4-signing-enabled false --out "$stage/$apk" "$stage/aligned.apk"
 "$tools/zipalign" -c -P 16 4 "$stage/$apk"
 python3 build/package-compat-apk.py verify "$stage" "$tools" "$android" "$core" "$app"
+if [[ -n "${JUNIMOGATE_REQUIRE_SIGNER:-}" ]]; then
+  "$tools/apksigner" verify --print-certs "$stage/$apk" > "$stage/certs"
+  grep -Fx "Signer #1 certificate SHA-256 digest: $JUNIMOGATE_REQUIRE_SIGNER" "$stage/certs"
+fi
 cp "$upstream/$openal" "$out/"
 mv "$stage/$apk" "$stage/verification.json" "$out/"
 (cd "$out" && sha256sum "$apk" "$openal" > SHA256SUMS)

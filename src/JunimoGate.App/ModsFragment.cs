@@ -439,6 +439,7 @@ public sealed class ModsFragment : Fragment
 
         var dialog = new MaterialAlertDialogBuilder(RequireContext());
         dialog.SetTitle(Resource.String.mod_translation_manage_title);
+        TranslationPanel.AttachMod(view, item);
         dialog.SetView(view);
         dialog.SetNegativeButton(global::Android.Resource.String.Cancel, (_, _) => { });
         shownDialog = dialog.Show();

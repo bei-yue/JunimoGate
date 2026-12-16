@@ -373,6 +373,7 @@ internal sealed class ModLibraryAdapter(
                 ? Resource.String.mod_translation_action_installed
                 : Resource.String.mod_translation_action);
             moreButton.Enabled = interactionEnabled;
+            TranslationPanel.DisplayLabels(value, title, description);
         }
 
         private void ShowMoreActions()
